@@ -51828,7 +51828,7 @@ function registerSearchTools(server) {
 
 // src/tools/finwiz.ts
 var FINWIZ_URL = process.env.FINWIZ_URL || "http://localhost:5031";
-var FINWIZ_TOKEN = process.env.FINWIZ_TOKEN || "finwiz_secure_token_change_me";
+var FINWIZ_TOKEN = process.env.FINWIZ_TOKEN || "";
 async function finwizGet(path) {
   const res = await fetch(`${FINWIZ_URL}${path}`, {
     headers: { Authorization: `Bearer ${FINWIZ_TOKEN}` },

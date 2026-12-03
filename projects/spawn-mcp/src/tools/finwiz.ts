@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 const FINWIZ_URL = process.env.FINWIZ_URL || "http://localhost:5031";
-const FINWIZ_TOKEN = process.env.FINWIZ_TOKEN || "finwiz_secure_token_change_me";
+const FINWIZ_TOKEN = process.env.FINWIZ_TOKEN || "";
 
 async function finwizGet(path: string): Promise<any> {
   const res = await fetch(`${FINWIZ_URL}${path}`, {
