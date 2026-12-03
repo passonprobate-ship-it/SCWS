@@ -35510,6 +35510,9 @@ __export(email_poller_exports, {
   stopPoller: () => stopPoller
 });
 async function checkNewEmail() {
+  if (!INBOX_ID) {
+    return { newCount: 0, messages: [], lastChecked: "", error: "AGENTMAIL_INBOX is not set in .env" };
+  }
   try {
     const row = await query(
       `SELECT value FROM spawn_memories WHERE key = $1`,
@@ -35606,7 +35609,7 @@ var init_email_poller = __esm({
     init_agentmail_client();
     init_db();
     init_daemon_client();
-    INBOX_ID = "you@agentmail.to";
+    INBOX_ID = process.env.AGENTMAIL_INBOX || "";
     BASE_POLL_MS = 3e5;
     MAX_BACKOFF_MS = 36e5;
     intervalHandle = null;
@@ -51918,7 +51921,7 @@ function registerFinwizTools(server) {
 init_email_poller();
 init_agentmail_client();
 var PORT = parseInt(process.env.PORT || "5020", 10);
-var INBOX_ID2 = "you@agentmail.to";
+var INBOX_ID2 = process.env.AGENTMAIL_INBOX || "";
 function createServer() {
   const server = new McpServer(
     {

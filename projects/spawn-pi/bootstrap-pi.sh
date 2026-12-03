@@ -451,8 +451,10 @@ if command -v tailscale &>/dev/null; then
   fi
 fi
 # Try Tailscale DNS name
-TS_DNS="${SPAWN_HOSTNAME,,}.<tailnet>.ts.net"
-SERVER_NAMES="${SERVER_NAMES:+$SERVER_NAMES }${TS_DNS}"
+TS_SUFFIX=$(tailscale status --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("MagicDNSSuffix",""))' 2>/dev/null || true)
+if [[ -n "$TS_SUFFIX" ]]; then
+  SERVER_NAMES="${SERVER_NAMES:+$SERVER_NAMES }${SPAWN_HOSTNAME,,}.${TS_SUFFIX}"
+fi
 # Try LAN IP
 LAN_IP=$(hostname -I 2>/dev/null | awk '{print $1}' || true)
 if [[ -n "$LAN_IP" ]]; then

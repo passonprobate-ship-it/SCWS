@@ -282,7 +282,7 @@ rm -f /etc/nginx/sites-enabled/default
 cat > /etc/nginx/sites-available/scws <<'NGINXEOF'
 server {
     listen 80;
-    server_name 100.64.0.10 <host>.<tailnet>.ts.net 192.168.1.10 _;
+    server_name _;
 
     client_max_body_size 150m;
 
@@ -607,7 +607,7 @@ log "       DATABASE_URL=postgresql://scws:<password>@localhost:5432/scws_daemon
 log "       PORT=4000"
 log "       DASHBOARD_TOKEN=<generate-a-token>"
 log "       SCWS_DB_PASSWORD=<the-password>"
-log "       SCWS_BASE_URL=http://<host>.<tailnet>.ts.net"
+log "       SCWS_BASE_URL=http://<this machine's Tailscale name or IP>"
 log "       NODE_ENV=production"
 log "  6. cd /var/www/scws/daemon && npm install && npm run build"
 log "  7. sudo -u codeman pm2 start ecosystem.config.cjs"

@@ -2,7 +2,7 @@ import { amGet } from "./agentmail-client.js";
 import { query } from "./db.js";
 import { daemonPost } from "./daemon-client.js";
 
-const INBOX_ID = "you@agentmail.to";
+const INBOX_ID = process.env.AGENTMAIL_INBOX || "";  // set in .env (AGENTMAIL_INBOX=you@agentmail.to)
 const BASE_POLL_MS = 300_000; // 5 minutes
 const MAX_BACKOFF_MS = 3_600_000; // 1 hour max backoff
 
@@ -24,6 +24,9 @@ let intervalHandle: ReturnType<typeof setTimeout> | null = null;
 let consecutiveFailures = 0;
 
 export async function checkNewEmail(): Promise<CheckResult> {
+  if (!INBOX_ID) {
+    return { newCount: 0, messages: [], lastChecked: "", error: "AGENTMAIL_INBOX is not set in .env" };
+  }
   try {
     // Read last-checked timestamp from spawn_memories
     const row = await query(

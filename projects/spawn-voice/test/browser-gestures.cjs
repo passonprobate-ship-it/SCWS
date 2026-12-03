@@ -1,5 +1,5 @@
 // Drives the real dashboard (headless snap Chromium, fake mic) through every Ctrl gesture.
-// Usage: python3 test/make-fake-mic.py && node test/browser-gestures.cjs ~/voice-fakemic.wav
+// Usage: python3 test/make-fake-mic.py && node test/browser-gestures.cjs ~/voice-fakemic.wav https://<host>.<tailnet>.ts.net:8443/
 const puppeteer = require('/usr/lib/node_modules/puppeteer-core');
 const fs = require('fs');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -11,7 +11,7 @@ const TOKEN = fs.readFileSync('/var/www/scws/daemon/.env','utf8').match(/^DASHBO
   const page = await browser.newPage();
   page.on('pageerror', e => console.log('PAGEERROR', e.message));
   await page.evaluateOnNewDocument(t => localStorage.setItem('spawn_token', t), TOKEN);
-  await page.goto('https://<host>.<tailnet>.ts.net:8443/', { waitUntil: 'domcontentloaded' });
+  await page.goto(process.env.SPAWN_URL || process.argv[3] || 'https://localhost:8443/', { waitUntil: 'domcontentloaded' });
   await sleep(1500);
   await page.evaluate(() => {
     const div = document.createElement('div');

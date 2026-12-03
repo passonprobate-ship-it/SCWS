@@ -64,12 +64,15 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // CORS + security headers
+// This machine's own addresses (Tailscale IP, MagicDNS name, ...) come from SPAWN_ALLOWED_ORIGINS in daemon/.env
+// (comma-separated, e.g. "http://100.x.y.z,http://myhost.tailnet.ts.net"), so no instance's addresses live in the repo.
+const ALLOWED_ORIGINS = [
+  ...(process.env.SPAWN_ALLOWED_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean),
+  "http://localhost:4000", "http://127.0.0.1:4000",
+];
 app.use((req: Request, res: Response, next: NextFunction) => {
   const origin = req.headers.origin || "";
-  const allowedOrigins = [
-    "http://100.64.0.10", "http://<host>.<tailnet>.ts.net",
-    "http://localhost:4000", "http://127.0.0.1:4000",
-  ];
+  const allowedOrigins = ALLOWED_ORIGINS;
   res.header("Access-Control-Allow-Origin", allowedOrigins.includes(origin) ? origin : allowedOrigins[0]);
   res.header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");

@@ -1745,7 +1745,7 @@
         <h2>Tailscale Funnel</h2>
         <p>Expose any project to the public internet — one at a time</p>
         <div class="funnel-url hidden" id="funnel-url-display" onclick="copyFunnelUrl()">
-          <span id="funnel-url-text">https://<host>.<tailnet>.ts.net</span>
+          <span id="funnel-url-text"></span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
         </div>
       </div>
@@ -2674,7 +2674,7 @@ function _getActiveSessionWs() {
 // events, and each finished phrase is typed into the on-screen terminal (no
 // Enter), so keyboard + mouse stay yours and you can fix words while talking.
 // spawn-voice is started on demand via the daemon API (watchdog idle-stops it).
-// Requires a secure context (https://<host>.<tailnet>.ts.net:8443/) and the
+// Requires a secure context (Tailscale Serve: https://<host>.<tailnet>.ts.net:8443/) and the
 // nginx Permissions-Policy `microphone=(self)` (nginx/security-headers.conf).
 const VOICE_HOLD_MS = 350, VOICE_TAP_MAX_MS = 300, VOICE_DOUBLE_TAP_MS = 450;
 const VOICE_SOCK_IDLE_MS = 5 * 60_000, VOICE_MAX_PENDING = 160; // ~15 s of buffered chunks
@@ -2923,7 +2923,7 @@ function _voiceStart(mode) {
   const target = _voiceResolveTarget();
   if (!target) return; // no terminal on screen — bare Ctrl does nothing
   if (!window.isSecureContext || !navigator.mediaDevices) {
-    toast("Voice input needs HTTPS — open https://<host>.<tailnet>.ts.net:8443/", "error", 6000);
+    toast("Voice input needs HTTPS — open this dashboard through Tailscale Serve (https://<host>.<tailnet>.ts.net:8443/)", "error", 6000);
     return;
   }
   clearTimeout(_voice.sockIdleTimer);
@@ -8014,7 +8014,7 @@ async function loadAgentMailStatus() {
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);"></span>
         <span style="font-weight:600;">${escapeHtml(inbox.display_name || "SPAWN")}</span>
-        <span style="color:var(--text-dim);font-size:11px;">${escapeHtml(inbox.address || inbox.email || "you@agentmail.to")}</span>
+        <span style="color:var(--text-dim);font-size:11px;">${escapeHtml(inbox.address || inbox.email || "")}</span>
       </div>
       <div style="display:flex;gap:16px;margin-bottom:10px;font-size:11px;color:var(--text-muted);">
         <span>Last checked: ${escapeHtml(lastChecked)}</span>
@@ -8357,6 +8357,7 @@ function updateFunnelDisplay() {
   // URL display
   const urlEl = document.getElementById("funnel-url-display");
   urlEl.classList.toggle("hidden", !active);
+  document.getElementById("funnel-url-text").textContent = publicUrl || "";
   // Status dot + label
   const dot = document.getElementById("funnel-status-dot");
   const label = document.getElementById("funnel-status-label");

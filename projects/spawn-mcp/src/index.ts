@@ -15,7 +15,7 @@ import { checkNewEmail, startPoller } from "./email-poller.js";
 import { amGet } from "./agentmail-client.js";
 
 const PORT = parseInt(process.env.PORT || "5020", 10);
-const INBOX_ID = "you@agentmail.to";
+const INBOX_ID = process.env.AGENTMAIL_INBOX || "";  // set in .env (AGENTMAIL_INBOX=you@agentmail.to)
 
 function createServer(): McpServer {
   const server = new McpServer(
