@@ -4887,6 +4887,7 @@ async function loadHale() {
           <button class="btn btn-sm btn-primary" id="hale-run-btn" onclick="haleAction('run')" ${running ? "disabled" : ""} title="Upgrade now, one tested unit at a time. Never reboots.">${running ? "Running…" : "&#9654; Run Hale now"}</button>
           <button class="btn btn-sm" onclick="haleAction('heal')" ${running ? "disabled" : ""} title="Restart failed services, clean a full disk, renew certificates">Heal</button>
           <button class="btn btn-sm" onclick="toggleHaleReport()" title="The plain-language how-far-behind report">Report</button>
+          ${d.panel && d.panel.enabled ? `<a class="btn btn-sm" href="${escapeHtml(halePanelUrl(d.panel.port))}" target="_blank" rel="noopener noreferrer" title="Hale's own panel for this machine (Tailscale only; log in with: sudo hale panel token)">Open panel &#8599;</a>` : ""}
         </div>
       </div>
       ${alerts ? `<div style="margin-bottom:8px;">${alerts}</div>` : ""}
@@ -4899,6 +4900,13 @@ async function loadHale() {
     </div>`;
   clearTimeout(haleTimer);
   if (running) haleTimer = setTimeout(() => { if (document.getElementById("page-system")?.classList.contains("active")) loadHale(); }, 5000);
+}
+
+// The panel listens on this machine's Tailscale address (and localhost): reach it by the same name or address
+// the dashboard was opened with, so no address lives in the code.
+function halePanelUrl(port) {
+  const h = location.hostname.includes(":") ? `[${location.hostname}]` : location.hostname;
+  return `http://${h}:${Number(port) || 8766}/`;
 }
 
 async function haleAction(action) {
